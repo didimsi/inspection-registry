@@ -1,5 +1,5 @@
-
-# InspectionRegistry — Praktikum Blockchain Minggu 10
+# Praktikum Blockchain Minggu 11
+## Automated Testing pada InspectionRegistryV2
 
 ## 1. Identitas Mahasiswa
 
@@ -8,41 +8,32 @@
 | Nama | Dimas Wahyu Saputra |
 | NIM | 2413000012 |
 | Program Studi | Sistem Informasi |
-| Mata Kuliah | Blockchain & Distributed Ledger Technology |
-| Praktikum | Minggu 10 |
-| Topik | Correctness dan Role-Based Access Control |
+| Praktikum | Blockchain Minggu 11 |
 | Repository | https://github.com/didimsi/inspection-registry |
-| Branch | praktikum/minggu-10 |
-| Commit baseline | 9d67eda67736bcbd4f44e7148026d5de3d644fb7 |
-| Commit final | Dicantumkan pada tautan commit pengumpulan |
+| Branch | `praktikum/minggu-11` |
+| Baseline commit | `cc0964e1d826241cbcd60b8f939063f0dc873e36` |
+| Final commit | Dicantumkan pada tautan commit pengumpulan |
 
-## 2. Deskripsi Project
+## 2. Deskripsi Praktikum
 
-InspectionRegistry merupakan smart contract untuk mencatat dan mengelola hasil inspeksi menggunakan teknologi blockchain.
+Praktikum Minggu 11 merupakan kelanjutan dari praktikum Minggu 10 dengan fokus pada penguatan pengujian smart contract InspectionRegistryV2. Kontrak bisnis V2 tetap dipertahankan tanpa perubahan aturan bisnis.
 
-Praktikum minggu ke-10 merupakan pengembangan dari InspectionRegistry V1 pada minggu ke-9. Pengembangan V2 berfokus pada kontrol akses berbasis role, validasi input, penanganan error, state transition, serta pencatatan event untuk kebutuhan audit.
+Pengujian meliputi state-operation matrix, edge case, fuzz testing, mock testing, integration testing, coverage, mutation testing, serta regression test individual.
 
-Kontrak dan pengujian V1 tetap dipertahankan sebagai baseline tanpa menimpa implementasi sebelumnya.
+## 3. Environment dan Tools
 
-## 3. Environment dan Teknologi
-
-| Komponen | Versi |
+| Tools | Versi |
 |---|---|
-| Environment | Ubuntu WSL2 |
+| Sistem operasi | Ubuntu WSL |
 | Node.js | v22.23.4 |
 | npm | 10.9.9 |
 | Hardhat | 3.25.0 |
-| Solidity | 0.8.34 |
+| Solidity Compiler | 0.8.34 |
 | OpenZeppelin Contracts | 5.4.0 |
-| Hardhat Toolbox Viem | 5.0.7 |
-| Production Optimizer | Enabled, 200 runs |
-| Pengujian | Solidity Test dan Node.js Test |
-| Demonstrasi | Remix VM |
 | Code Editor | Visual Studio Code |
+| Version Control | Git dan GitHub |
 
-## 4. Struktur Project
-
-Struktur file utama yang digunakan dalam praktikum:
+## 4. Struktur Repository
 
 ```text
 inspection-registry/
@@ -52,9 +43,13 @@ inspection-registry/
 │   ├── InspectionRegistry.sol
 │   ├── InspectionRegistry.t.sol
 │   ├── InspectionRegistryV2.sol
-│   └── InspectionRegistryV2.t.sol
+│   ├── InspectionRegistryV2.t.sol
+│   ├── InspectionRegistryWeek11.t.sol
+│   └── InspectionRegistryMockWeek11.t.sol
 ├── docs/
 │   └── screenshots/
+│       └── minggu-11/
+├── test/
 ├── hardhat.config.ts
 ├── package.json
 ├── package-lock.json
@@ -62,9 +57,19 @@ inspection-registry/
 └── README.md
 ```
 
-## 5. Panduan Instalasi dan Pengujian
+Kontrak V1, V2, dan pengujian sebelumnya tetap dipertahankan. Dua file pengujian baru ditambahkan untuk memenuhi kebutuhan praktikum Minggu 11.
 
-Instalasi dependency berdasarkan package-lock.json:
+## 5. Panduan Menjalankan Project
+
+Clone repository:
+
+```bash
+git clone https://github.com/didimsi/inspection-registry.git
+cd inspection-registry
+git switch praktikum/minggu-11
+```
+
+Instalasi dependency:
 
 ```bash
 npm ci
@@ -76,7 +81,7 @@ Compile smart contract:
 npx hardhat compile
 ```
 
-Menjalankan pengujian Solidity:
+Menjalankan Solidity test:
 
 ```bash
 npx hardhat test solidity
@@ -88,370 +93,292 @@ Menjalankan seluruh pengujian:
 npx hardhat test
 ```
 
-Hasil akhir yang diharapkan:
+Menjalankan coverage:
 
-```text
-33 passing (31 solidity, 2 nodejs)
+```bash
+npx hardhat test solidity --coverage
 ```
 
-Pengujian dilakukan pada jaringan simulasi lokal tanpa menggunakan aset atau private key nyata.
+Membuka laporan coverage melalui Windows dari WSL:
 
-## 6. Perubahan InspectionRegistry V1 ke V2
-
-| Aspek | V1 | V2 |
-|---|---|---|
-| Kontrol akses | Regulator tetap | OpenZeppelin AccessControl |
-| Hak submit | Address umum | VENDOR_ROLE |
-| Hak approve | Regulator | REGULATOR_ROLE |
-| Pengelolaan role | Tidak tersedia | grantRole dan revokeRole |
-| Validasi status | Pemeriksaan dalam fungsi | Modifier atStatus |
-| Error otorisasi | Unauthorized | AccessControlUnauthorizedAccount |
-| Error status | InvalidStatus | InvalidStatus dengan ID, expected, dan actual |
-| Event status | Status akhir | Status awal, status akhir, dan actor |
-| Alasan pencabutan | Belum tersedia | revocationReasons |
-| Validasi input | Terbatas | EmptyId, EmptyEvidence, EmptyReason, ZeroAddress |
-
-### Perubahan ABI
-
-Perubahan ABI pada V2 meliputi:
-
-- Constructor menerima alamat admin dan regulator.
-- Penambahan fungsi grantRole, revokeRole, renounceRole, hasRole, dan getRoleAdmin melalui AccessControl.
-- Penambahan getter DEFAULT_ADMIN_ROLE, VENDOR_ROLE, dan REGULATOR_ROLE.
-- Fungsi revoke menerima parameter ID dan reasonHash.
-- Penambahan getter revocationReasons.
-- Custom error InvalidStatus memiliki parameter ID, expected status, dan actual status.
-- Event StatusChanged mencatat ID, status awal, status akhir, dan actor.
-- Penambahan event InspectionRevoked.
-- Fungsi reject dan resubmit dari challenge V1 belum diintegrasikan ke V2.
-
-### Hubungan dengan Challenge Minggu 9
-
-Challenge resubmission minggu ke-9 tetap dipertahankan pada V1, termasuk mekanisme versioning dan evidence history.
-
-Pengembangan selanjutnya dapat mengintegrasikan versioning ke V2 dengan menyimpan histori bukti inspeksi berdasarkan versi serta mencatat setiap perubahan melalui event audit.
-
-Integrasi tersebut harus mempertahankan histori record, tidak menimpa bukti lama, dan tidak mengubah penomoran status yang sudah tersedia tanpa analisis.
-
-## 7. Role Matrix
-
-| Aksi | Admin | Vendor | Regulator | Stranger |
-|---|---|---|---|---|
-| Memberikan role | Ya | Tidak | Tidak | Tidak |
-| Mencabut role | Ya | Tidak | Tidak | Tidak |
-| Submit inspeksi | Tidak | Ya | Tidak | Tidak |
-| Approve inspeksi | Tidak | Tidak | Ya | Tidak |
-| Revoke inspeksi | Tidak | Tidak | Ya | Tidak |
-| Membaca record | Ya | Ya | Ya | Ya |
-
-Admin tidak otomatis memiliki hak bisnis vendor atau regulator, kecuali diberikan role tersebut secara terpisah.
-
-Role matrix menggambarkan hak setiap akun apabila hanya memiliki satu role. AccessControl memungkinkan satu address memiliki lebih dari satu role.
-
-## 8. State Transition
-
-| Nilai | Status | Keterangan |
-|---|---|---|
-| 0 | NONE | Record belum tersedia |
-| 1 | SUBMITTED | Inspeksi diajukan |
-| 2 | APPROVED | Inspeksi disetujui |
-| 3 | REVOKED | Persetujuan inspeksi dicabut |
-
-```mermaid
-stateDiagram-v2
-    [*] --> NONE
-    NONE --> SUBMITTED: submit - Vendor
-    SUBMITTED --> APPROVED: approve - Regulator
-    APPROVED --> REVOKED: revoke - Regulator
+```bash
+explorer.exe coverage/html
 ```
 
-| State Awal | Aksi | Actor | State Akhir |
-|---|---|---|---|
-| NONE | submit | Vendor | SUBMITTED |
-| SUBMITTED | approve | Regulator | APPROVED |
-| APPROVED | revoke | Regulator | REVOKED |
+## 6. Baseline Testing
 
-Perubahan status di luar alur tersebut akan ditolak oleh modifier atStatus.
+Baseline menggunakan hasil praktikum Minggu 10 yang telah disimpan pada commit:
 
-Record dengan status REVOKED tidak dapat diajukan atau disetujui kembali menggunakan ID yang sama.
+`cc0964e1d826241cbcd60b8f939063f0dc873e36`
 
-## 9. Pengujian Baseline V1
-
-Pengujian baseline dilakukan sebelum implementasi V2 untuk memastikan kontrak dan pengujian minggu ke-9 tetap berjalan.
-
-| Pengujian | Passing |
+| Tahapan | Solidity test passing |
 |---|---:|
-| InspectionRegistry V1 | 10 |
-| Counter Solidity | 3 |
-| Total | 13 |
+| Baseline Minggu 10 | 31 |
+| Penambahan matrix, edge case, dan fuzz | 39 |
+| Penambahan mock dan integration | 43 |
+| Penambahan regression test individual | 44 |
 
-Bukti pengujian:
+Bukti: [Baseline Testing](docs/screenshots/minggu-11/M11_01_Baseline.png)
 
-![Baseline V1](docs/screenshots/M10_01_Baseline_V1.png)
+## 7. State-Operation Test Matrix
 
-## 10. Pengujian Manual Remix
+Pengujian menggunakan empat status utama:
 
-Pengujian dilakukan menggunakan empat akun pada Remix VM:
+- NONE
+- SUBMITTED
+- APPROVED
+- REVOKED
 
-- Account 1: Admin.
-- Account 2: Vendor.
-- Account 3: Regulator.
-- Account 4: Stranger.
+Setiap skenario menggunakan fixture terpisah, actor dengan role yang sesuai, dan input yang valid.
 
-| No. | State Awal | Actor | Aksi | Expected Result | Actual Result | Bukti |
-|---|---|---|---|---|---|---|
-| 1 | NONE | Stranger | submit | Unauthorized, record tetap NONE | PASS | M10_03, M10_03b |
-| 2 | NONE | Vendor | submit | SUBMITTED | PASS | M10_04, M10_04b |
-| 3 | SUBMITTED | Vendor | approve | Unauthorized, record tetap | PASS | M10_05, M10_05b |
-| 4 | SUBMITTED | Regulator | revoke | InvalidStatus | PASS | M10_06, M10_06b |
-| 5 | SUBMITTED | Regulator | approve | APPROVED | PASS | M10_07, M10_07b |
-| 6 | APPROVED | Regulator | revoke dengan alasan kosong | EmptyReason, record tetap | PASS | M10_08, M10_08b |
-| 7 | APPROVED | Regulator | revoke dengan alasan valid | REVOKED dan alasan tersimpan | PASS | M10_09, M10_09b, M10_09c |
-| 8 | REVOKED | Vendor | submit ID duplikat | InvalidStatus, record tetap | PASS | M10_10, M10_10b |
-| 9 | REVOKED | Admin | revokeRole vendor | hasRole menjadi false | PASS | M10_11, M10_11b |
-| 10 | NONE pada ID baru | Vendor tanpa role | submit ID baru | Unauthorized, record tidak terbentuk | PASS | M10_12, M10_12b |
-
-Seluruh dokumentasi pengujian tersedia pada folder [docs/screenshots](docs/screenshots).
-
-## 11. Pengujian Otomatis V2
-
-| Nama Test | State Awal | Actor | Aksi | Expected Result | Actual |
+| Requirement | State awal | Actor | Input/Aksi | Expected | Actual |
 |---|---|---|---|---|---|
-| testSubmitStoresRecord | NONE | Vendor | submit | Field record sesuai | PASS |
-| testHappyPathThroughRevoke | NONE | Vendor dan regulator | submit, approve, revoke | REVOKED dan alasan tersimpan | PASS |
-| testUnregisteredVendorCannotSubmit | NONE | Stranger | submit | Unauthorized | PASS |
-| testVendorCannotApprove | SUBMITTED | Vendor | approve | Unauthorized, record tetap | PASS |
-| testApproveUnknownRevertsWithExactError | NONE | Regulator | approve | InvalidStatus | PASS |
-| testDuplicateCannotOverwriteRecord | SUBMITTED | Vendor | submit ulang | InvalidStatus, record tetap | PASS |
-| testEmptyIdReverts | NONE | Vendor | submit ID kosong | EmptyId | PASS |
-| testEmptyEvidenceReverts | NONE | Vendor | submit evidence kosong | EmptyEvidence | PASS |
-| testRevokeBeforeApprovalReverts | SUBMITTED | Regulator | revoke | InvalidStatus | PASS |
-| testEmptyReasonLeavesApprovedRecordUnchanged | APPROVED | Regulator | revoke alasan kosong | EmptyReason, record tetap | PASS |
-| testRevokedRecordCannotBeApprovedAgain | REVOKED | Regulator | approve | InvalidStatus | PASS |
-| testVendorCannotGrantItselfRegulatorRole | Vendor aktif | Vendor | grantRole | Unauthorized | PASS |
-| testRevokedVendorCannotSubmitNewRecord | Role vendor dicabut | Vendor | submit ID baru | Unauthorized | PASS |
-| testAdminCanReplaceRegulator | SUBMITTED | Admin dan regulator | Ganti regulator dan approve | Regulator baru berhasil approve | PASS |
-| testApprovalEmitsExactAuditEvent | SUBMITTED | Regulator | approve | Event audit sesuai | PASS |
-| testUnauthorizedCallLeavesNoContractLogs | SUBMITTED | Vendor | approve | Unauthorized, tanpa event | PASS |
+| Submit inspeksi baru | NONE | Vendor | submit(ID, EVIDENCE) | SUBMITTED | Pass |
+| Larangan approve ID baru | NONE | Regulator | approve(ID) | InvalidStatus | Pass |
+| Larangan revoke ID baru | NONE | Regulator | revoke(ID, REASON) | InvalidStatus | Pass |
+| Larangan duplicate submit | SUBMITTED | Vendor | submit(ID, EVIDENCE) | InvalidStatus | Pass |
+| Persetujuan inspeksi | SUBMITTED | Regulator | approve(ID) | APPROVED | Pass |
+| Larangan revoke sebelum approve | SUBMITTED | Regulator | revoke(ID, REASON) | InvalidStatus | Pass |
+| Larangan submit ulang | APPROVED | Vendor | submit(ID, EVIDENCE) | InvalidStatus | Pass |
+| Larangan approve ulang | APPROVED | Regulator | approve(ID) | InvalidStatus | Pass |
+| Pencabutan inspeksi | APPROVED | Regulator | revoke(ID, REASON) | REVOKED | Pass |
+| Larangan submit setelah revoke | REVOKED | Vendor | submit(ID, EVIDENCE) | InvalidStatus | Pass |
+| Larangan approve setelah revoke | REVOKED | Regulator | approve(ID) | InvalidStatus | Pass |
+| Larangan revoke ulang | REVOKED | Regulator | revoke(ID, REASON) | InvalidStatus | Pass |
 
-Seluruh 16 test referensi V2 berhasil dijalankan.
+Seluruh 12 skenario diperiksa melalui fungsi `testAllTwelveStateOperationPairs()`.
 
-Bukti pengujian:
+Terdapat tiga transisi yang sah dan sembilan operasi yang harus ditolak.
 
-![Test V2](docs/screenshots/M10_02_Test_V2.png)
+## 8. Edge Case dan Fuzz Testing
 
-## 12. Bukti Failure dan Record Unchanged
+File: `contracts/InspectionRegistryWeek11.t.sol`
 
-Pada pengujian vendor melakukan approve, transaksi ditolak karena vendor tidak memiliki REGULATOR_ROLE.
-
-Error yang diharapkan adalah AccessControlUnauthorizedAccount.
-
-| Field | Sebelum | Sesudah |
+| Nama Test | Tujuan | Hasil |
 |---|---|---|
-| Vendor | Account 2 | Account 2 |
-| evidenceHash | 0xaaaa...aaaa | 0xaaaa...aaaa |
-| Status | SUBMITTED (1) | SUBMITTED (1) |
-| updatedAt | 1798017948 | 1798017948 |
+| testConstructorRejectsZeroAdmin | Menolak alamat admin kosong | Pass |
+| testConstructorRejectsZeroRegulator | Menolak alamat regulator kosong | Pass |
+| testAllTwelveStateOperationPairs | Memeriksa 12 kombinasi state dan operasi | Pass |
+| testRevokeAuditEventAndReason | Memeriksa event dan alasan pencabutan | Pass |
+| testSameTimestampDoesNotImplyWrongOrder | Memastikan timestamp sama tidak mengganggu transisi | Pass |
+| testUnauthorizedBeforeStateValidation | Memeriksa urutan validasi akses dan status | Pass |
+| testFuzzTwoRecordsRemainIndependent | Memastikan dua record tidak saling memengaruhi | Pass |
+| testFuzzDuplicateCannotChangeEvidence | Memastikan duplicate submit tidak mengubah record | Pass |
 
-Hasil tersebut menunjukkan bahwa transaksi yang gagal tidak mengubah record inspeksi.
+### Analisis Fuzz Testing
 
-### Kondisi Sebelum Transaksi
+Kedua fuzz test menjalankan masing-masing 256 sampel pada pengujian yang dilakukan.
 
-![Record Submitted](docs/screenshots/M10_04b_Record_Submitted.png)
+`testFuzzTwoRecordsRemainIndependent()` menggunakan dua ID bertipe bytes32 yang disesuaikan agar tidak kosong dan tidak sama.
 
-### Transaksi Ditolak
+`testFuzzDuplicateCannotChangeEvidence()` menggunakan replacement evidence acak untuk memastikan pengajuan ulang dengan ID yang sama tetap ditolak dan record awal tidak berubah.
 
-![Vendor Approve Rejected](docs/screenshots/M10_05_Vendor_Approve_Rejected.png)
+Fuzz testing meningkatkan variasi input, tetapi tidak membuktikan seluruh kemungkinan input telah diperiksa.
 
-### Kondisi Setelah Transaksi
+Bukti: [Matrix dan Fuzz Testing](docs/screenshots/minggu-11/M11_02_Matrix_Fuzz.png)
 
-![Record Unchanged](docs/screenshots/M10_05b_Record_Unchanged.png)
+## 9. Mock dan Integration Testing
 
-## 13. Mutation Testing
+File: `contracts/InspectionRegistryMockWeek11.t.sol`
 
-Mutation testing dilakukan untuk membuktikan bahwa pengujian otomatis mampu mendeteksi hilangnya kontrol keamanan pada smart contract.
+| Nama Test | Skenario | Expected | Actual |
+|---|---|---|---|
+| testMockApprovedAccepted | Mock berstatus APPROVED | true | Pass |
+| testMockRevokedRejected | Mock berstatus REVOKED | NotApproved | Pass |
+| testMockDependencyFailurePropagates | Dependency mengalami kegagalan | DependencyUnavailable | Pass |
+| testGateAgainstRealRegistry | Integrasi dengan registry nyata | APPROVED diterima, REVOKED ditolak | Pass |
 
-Pengujian dilakukan dengan menghapus sementara modifier onlyRole(REGULATOR_ROLE) pada fungsi approve, sedangkan modifier atStatus tetap dipertahankan.
+Mock digunakan untuk mengisolasi perilaku consumer dari kontrak registry. Integration testing digunakan untuk memastikan consumer dapat berinteraksi dengan getter pada InspectionRegistryV2 yang sebenarnya.
 
-### Kondisi Sebelum Mutation
+Pengujian integrasi dilakukan secara lokal dan belum mencakup frontend, API, oracle, maupun jaringan blockchain publik.
 
-```solidity
-function approve(bytes32 id)
-    external
-    onlyRole(REGULATOR_ROLE)
-    atStatus(id, Status.SUBMITTED)
-{
+Bukti: [Mock dan Integration Testing](docs/screenshots/minggu-11/M11_03_Mock_Integration.png)
+
+## 10. Coverage Testing
+
+Coverage dijalankan menggunakan:
+
+```bash
+npx hardhat test solidity --coverage
 ```
 
-### Kondisi Saat Mutation
+### Hasil Coverage Akhir
 
-```solidity
-function approve(bytes32 id)
-    external
-    atStatus(id, Status.SUBMITTED)
-{
-```
-
-### Hasil Mutation Testing
-
-| Kondisi | Passing | Failing |
+| File | Line Coverage | Statement Coverage |
 |---|---:|---:|
-| Sebelum mutation | 29 | 0 |
-| Setelah mutation | 26 | 3 |
-| Setelah pemulihan | 29 | 0 |
+| Counter.sol | 60,00% | 60,00% |
+| InspectionRegistry.sol | 80,43% | 79,25% |
+| InspectionRegistryV2.sol | 100,00% | 100,00% |
+| Total | 86,42% | 84,71% |
 
-Dari tiga test yang gagal, dua test yang terlihat pada dokumentasi adalah:
+Branch coverage tidak tersedia pada ringkasan pengujian yang ditampilkan.
 
-- testVendorCannotApprove
-- testUnauthorizedCallLeavesNoContractLogs
+### Analisis Coverage
 
-Kedua test tersebut menghasilkan pesan:
+Coverage 100% pada InspectionRegistryV2.sol menunjukkan seluruh line dan statement yang diukur pada kontrak bisnis V2 telah dieksekusi.
 
-```text
-Error: call should revert
+Persentase total menggunakan cakupan tiga file source yang ditampilkan pada laporan, bukan seluruh dependency atau test contract.
+
+Salah satu baris yang diperiksa adalah:
+
+```solidity
+emit InspectionRevoked(id, reasonHash, msg.sender);
 ```
 
-Nama test ketiga tidak terlihat pada screenshot dokumentasi.
+Fungsi `testRevokeAuditEventAndReason()` memeriksa jumlah event, signature, ID inspeksi, actor, reasonHash, serta kesesuaian alasan pencabutan dengan storage.
 
-Hasil mutation menunjukkan bahwa penghapusan kontrol akses menyebabkan perilaku kontrak tidak sesuai dengan hasil yang diharapkan oleh test suite.
+Coverage 100% tidak menjamin kontrak bebas bug atau seluruh kombinasi input, actor, dan urutan transaksi telah diperiksa.
 
-Setelah pengujian, modifier onlyRole(REGULATOR_ROLE) dikembalikan dan seluruh test kembali lulus.
+Bukti:
 
-Versi kontrak yang digunakan untuk pengumpulan adalah versi aman yang telah dipulihkan.
+- [Coverage Awal](docs/screenshots/minggu-11/M11_04_Coverage.png)
+- [Final Coverage](docs/screenshots/minggu-11/M11_11_Final_Coverage.png)
 
-### Bukti Mutation Gagal
+## 11. Mutation Testing
 
-![Mutation Failed](docs/screenshots/M10_13_Mutation_Test_Failed.png)
+Mutation testing dilakukan dengan menghilangkan kontrol tertentu secara sementara untuk menguji kemampuan test suite dalam mendeteksi kesalahan.
 
-### Bukti Pemulihan
+### M1 — Authorization Approve Dihilangkan
 
-![Mutation Restored](docs/screenshots/M10_14_Mutation_Test_Restored.png)
+Kode awal:
 
-## 14. Tantangan Individu — Pilihan C
+```solidity
+external onlyRole(REGULATOR_ROLE) atStatus(id, Status.SUBMITTED)
+```
 
-### Pemulihan Hak Vendor (Regrant Vendor Role)
+Kode mutasi:
 
-Tantangan ini bertujuan memastikan admin dapat memberikan kembali hak akses vendor yang sebelumnya dicabut tanpa mengubah histori inspeksi.
+```solidity
+external atStatus(id, Status.SUBMITTED)
+```
 
-### Expected Behavior
+Hasil pengujian:
 
-1. Admin mencabut VENDOR_ROLE.
-2. Vendor gagal melakukan submit ID baru.
-3. Admin memberikan kembali VENDOR_ROLE.
-4. Vendor berhasil melakukan submit ID baru.
-5. Record inspeksi lama dan alasan pencabutannya tetap utuh.
-6. Non-admin tidak dapat memberikan kembali role vendor.
+| Keterangan | Hasil |
+|---|---|
+| Passing | 39 |
+| Failing | 4 |
 
-### Pengujian Tambahan
+Test yang gagal:
 
-| Nama Test | Jenis | State Awal | Actor | Aksi | Expected Result | Actual |
-|---|---|---|---|---|---|---|
-| testAdminCanRegrantVendorRole | Positif | Role vendor dicabut | Admin dan vendor | Regrant dan submit | Role pulih, submit berhasil, histori tetap | PASS |
-| testNonAdminCannotRegrantVendorRole | Negatif | Role vendor dicabut | Vendor | grantRole | Unauthorized, role tetap dicabut | PASS |
+- `testUnauthorizedBeforeStateValidation`
+- `testVendorCannotApprove`
+- `testUnauthorizedCallLeavesNoContractLogs`
+- `testAdminCanReplaceRegulator`
 
-### Alasan Desain
+Kegagalan terjadi karena pembatasan akses regulator dihilangkan. Beberapa pengujian mendeteksi keberhasilan akses yang seharusnya ditolak, sedangkan pengujian urutan validasi mendeteksi perubahan error.
 
-Fungsi grantRole dan revokeRole dari OpenZeppelin AccessControl sudah menyediakan mekanisme pengelolaan hak akses. Oleh karena itu, tantangan ini tidak memerlukan penambahan fungsi bisnis baru pada smart contract.
+Modifier dikembalikan setelah eksperimen.
 
-Pengujian tambahan dilakukan untuk memastikan mekanisme pemulihan role berjalan sesuai aturan otorisasi dan tidak mengubah histori inspeksi.
+Bukti:
 
-Pemulihan role vendor berbeda dengan pemulihan status inspeksi. Regrant hanya mengembalikan hak vendor untuk melakukan submit baru, sedangkan inspeksi yang sudah REVOKED tetap berada pada status tersebut.
+- [M1 Failed](docs/screenshots/minggu-11/M11_05_Mutation_M1_Failed.png)
+- [M1 Restored](docs/screenshots/minggu-11/M11_06_Mutation_M1_Restored.png)
 
-### Hasil Pengujian
+### M2 — Event Pencabutan Dihilangkan
 
-| Kelompok Pengujian | Passing |
-|---|---:|
-| Counter Solidity | 3 |
-| InspectionRegistry V1 | 10 |
-| InspectionRegistry V2 Referensi | 16 |
-| Tantangan Individu C | 2 |
-| Total | 31 |
+Kode yang dinonaktifkan sementara:
 
-Bukti pengujian:
+```solidity
+emit InspectionRevoked(id, reasonHash, msg.sender);
+```
 
-![Individual Challenge C](docs/screenshots/M10_15_Individual_Challenge_C.png)
+Perubahan status dan penyimpanan alasan pencabutan tetap dipertahankan.
 
-## 15. Analisis Checks-Effects-Interactions (CEI)
+Test yang ditargetkan untuk mendeteksi mutasi adalah `testRevokeAuditEventAndReason()` karena test tersebut memeriksa kelengkapan event audit.
 
-Checks-Effects-Interactions merupakan pola pengembangan smart contract yang mengatur urutan pemeriksaan, perubahan state, dan interaksi eksternal untuk mengurangi risiko reentrancy.
+Hasil eksperimen dan pemulihan didokumentasikan pada screenshot berikut. Jumlah kegagalan aktual perlu dicocokkan dengan bukti terminal.
 
-Penerapan pada InspectionRegistry V2:
+- [M2 Failed](docs/screenshots/minggu-11/M11_07_Mutation_M2_Failed.png)
+- [M2 Restored](docs/screenshots/minggu-11/M11_08_Mutation_M2_Restored.png)
 
-- Checks: pemeriksaan role, status, dan validasi input.
-- Effects: perubahan status, timestamp, dan penyimpanan alasan pencabutan.
-- Interactions: tidak terdapat pemanggilan kontrak eksternal dalam fungsi bisnis saat ini.
+Event pencabutan telah dikembalikan pada versi akhir.
 
-Emit event bukan interaksi eksternal yang menyerahkan kontrol eksekusi kepada kontrak lain.
+Eksperimen ini merupakan mutation check terbatas, bukan pengukuran mutation score secara menyeluruh.
 
-### Analisis Callback pada Fungsi Approve
+## 12. Peer Review dan Regression Test Individual
 
-Jika notify contract dipanggil sebelum status berubah menjadi APPROVED, kontrak tersebut dapat mencoba memanggil kembali fungsi approve.
+### Catatan Review
 
-Pada callback, msg.sender adalah alamat notify contract. Apabila kontrak tersebut tidak memiliki REGULATOR_ROLE, pemanggilan akan ditolak oleh AccessControl.
+| Keterangan | Isi |
+|---|---|
+| Calon reviewer | Jeffry Malik |
+| Status peer review | Menunggu konfirmasi |
+| Temuan self-review | Diperlukan pengujian khusus terhadap vendor yang mencoba melakukan revoke pada inspeksi APPROVED |
+| Usulan | Memeriksa exact error dan memastikan seluruh data inspeksi tidak berubah |
+| Respons | Menambahkan regression test individual |
+| Nama test | testVendorCannotRevokeApprovedInspection |
+| Hasil akhir | Pass |
 
-Namun, apabila notify contract memiliki REGULATOR_ROLE, status inspeksi yang masih SUBMITTED dapat menyebabkan pemeriksaan atStatus kembali terpenuhi. Hal tersebut berpotensi menimbulkan eksekusi berulang, event ganda, atau perubahan state yang tidak sesuai.
+### Regression Test Individual
 
-Pencegahannya adalah memperbarui status terlebih dahulu sebelum melakukan external call, mengikuti pola CEI, menangani hasil external call, serta mempertimbangkan ReentrancyGuard apabila diperlukan.
+Regression test memastikan vendor tidak dapat mencabut inspeksi yang telah disetujui.
 
-Setelah status berubah menjadi APPROVED, pemanggilan ulang approve terhadap ID yang sama akan ditolak oleh atStatus karena status yang diperlukan adalah SUBMITTED.
+Pengujian menggunakan pendekatan Arrange, Act, Assert:
 
-CEI mengurangi risiko reentrancy, tetapi tidak menggantikan analisis keamanan lintas fungsi dan kontrak.
+- Arrange: membuat inspeksi dan mengubah status menjadi APPROVED.
+- Act: vendor mencoba melakukan revoke.
+- Assert: transaksi ditolak dengan AccessControlUnauthorizedAccount dan snapshot record tetap sama.
 
-## 16. Keterbatasan Sistem
+Pengujian ini berbeda dari test sebelumnya karena secara khusus memeriksa authorization pada fungsi revoke dengan kondisi awal APPROVED.
 
-- Sistem belum memverifikasi kebenaran dokumen inspeksi di luar blockchain.
-- Pemisahan role berdasarkan address belum menjamin pemisahan identitas manusia atau organisasi.
-- Keamanan masih bergantung pada pengelolaan akun admin.
-- Fitur versioning dan resubmission V1 belum diintegrasikan ke V2.
-- Pengujian dilakukan pada lingkungan simulasi, bukan jaringan produksi.
-- Instalasi dependency sebelumnya melaporkan 12 temuan high severity dari npm audit. Temuan tersebut belum dianalisis dan diperbaiki secara menyeluruh.
-- Keberhasilan seluruh test tidak menjamin smart contract bebas dari seluruh kemungkinan kerentanan.
+### Pengujian Mutasi Regression
 
-## 17. Hasil Pengujian Akhir
+Modifier `onlyRole(REGULATOR_ROLE)` pada fungsi revoke dihilangkan sementara untuk menguji kemampuan regression test mendeteksi kelemahan authorization.
 
-Pengujian akhir dilakukan menggunakan perintah:
+Bukti:
+
+- [Regression Failed](docs/screenshots/minggu-11/M11_09_Regression_Failed.png)
+- [Regression Passed](docs/screenshots/minggu-11/M11_10_Regression_Passed.png)
+
+Detail kegagalan aktual dapat diperiksa pada screenshot eksperimen. Modifier telah dikembalikan dan seluruh pengujian versi akhir berhasil.
+
+Pemeriksaan berikut tidak menghasilkan output, sehingga kontrak V2 tidak memiliki perubahan terhadap baseline:
+
+```bash
+git diff -- contracts/InspectionRegistryV2.sol
+```
+
+## 13. Hasil Akhir Pengujian
+
+Perintah:
 
 ```bash
 npx hardhat test
 ```
 
-| Kelompok Pengujian | Passing |
+| Jenis Pengujian | Passing |
 |---|---:|
-| InspectionRegistry V1 | 10 |
-| Counter Solidity | 3 |
-| InspectionRegistry V2 Referensi | 16 |
-| Tantangan Individu C | 2 |
-| Counter Node.js | 2 |
-| Total | 33 |
+| Solidity baseline | 31 |
+| Matrix, edge case, dan fuzz | 8 |
+| Mock dan integration | 4 |
+| Regression test individual | 1 |
+| Total Solidity test | 44 |
+| Node.js test | 2 |
+| Total keseluruhan | 46 |
+| Failing | 0 |
 
-Hasil terminal:
+Seluruh pengujian versi akhir berhasil dijalankan dengan hasil:
 
 ```text
-33 passing (31 solidity, 2 nodejs)
+46 passing (44 solidity, 2 nodejs)
 ```
 
-Seluruh pengujian berhasil tanpa test yang gagal.
+Bukti: [Final All Tests](docs/screenshots/minggu-11/M11_12_Final_All_Tests.png)
 
-Bukti pengujian akhir:
+## 14. Dokumentasi Pengujian
 
-![Final All Tests](docs/screenshots/M10_16_Final_All_Tests.png)
+Seluruh bukti pengujian Minggu 11 disimpan pada direktori `docs/screenshots/minggu-11/`.
 
-## 18. Deklarasi Penggunaan AI
-
-Dalam pengerjaan praktikum ini, ChatGPT digunakan untuk membantu memahami panduan, menyusun langkah implementasi, menjelaskan kode, menangani error, menyusun pengujian tambahan, dan membuat dokumentasi README.
-
-Kode dan hasil pengujian diverifikasi melalui eksekusi langsung menggunakan Hardhat pada Ubuntu WSL2 serta demonstrasi manual melalui Remix VM.
-
-Hasil pengujian didokumentasikan melalui screenshot yang tersedia pada folder docs/screenshots.
-
-## 19. Refleksi Individu
-
-Pada praktikum minggu ke-10, saya memahami bahwa pengelolaan hak akses merupakan bagian penting dalam keamanan smart contract. Pada V1, regulator ditentukan secara tetap, sedangkan V2 menggunakan AccessControl sehingga hak vendor dan regulator dapat dikelola oleh admin. Pengujian testVendorCannotApprove menunjukkan bahwa vendor tidak boleh menyetujui inspeksi. Ketika modifier onlyRole pada fungsi approve dihapus sementara, beberapa pengujian gagal sehingga membuktikan pentingnya kontrol akses. Melalui tantangan individu testAdminCanRegrantVendorRole, saya memahami bahwa pemulihan hak vendor tidak mengubah histori inspeksi yang telah tercatat. Meskipun seluruh pengujian berhasil, masih terdapat risiko penyalahgunaan akun admin dan keterbatasan dalam memverifikasi kebenaran dokumen inspeksi di luar blockchain. Praktikum ini membantu saya memahami hubungan antara validasi, otorisasi, perubahan status, dan pengujian keamanan smart contract secara lebih terstruktur.
-
-## 20. Kesimpulan
-
-Implementasi InspectionRegistry V2 berhasil menerapkan Role-Based Access Control, validasi input, state transition, custom error, dan event audit.
-
-Kontrak dan pengujian V1 tetap dipertahankan sebagai baseline. Seluruh skenario pengujian manual Remix, mutation testing, serta tantangan individu pilihan C telah dilaksanakan.
-
-Pengujian akhir menghasilkan 33 passing, terdiri dari 31 pengujian Solidity dan 2 pengujian Node.js, tanpa test yang gagal.
+| No. | Nama File | Keterangan |
+|---|---|---|
+| 1 | M11_01_Baseline.png | Baseline testing |
+| 2 | M11_02_Matrix_Fuzz.png | Matrix, edge case, dan fuzz |
+| 3 | M11_03_Mock_Integration.png | Mock dan integration |
+| 4 | M11_04_Coverage.png | Coverage awal |
+| 5 | M11_05_Mutation_M1_Failed.png | Mutasi authorization approve |
+| 6 | M11_06_Mutation_M1_Restored.png | Pemulihan M1 |
+| 7 | M11_07_Mutation_M2_Failed.png | Mutasi event revoke |
+| 8 | M11_08_Mutation_M2_Restored.png | Pemulihan M2 |
+| 9 | M11_09_Regression_Failed.png | Mutasi regression test |
+| 10 | M11_10_Regression_Passed.png |
